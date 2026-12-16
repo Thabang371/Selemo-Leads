@@ -32,57 +32,6 @@
     return '🥂 Welcome, ' + nextYear + '!';
   }
 
-
-  // ---------- a festive pep-talk for the CRM's sign-in welcome (a different one each time) ----------
-  var CHEERS = {
-    xmas: [
-      '🎄 Enter Christmas with a bang, {n}! Every call today counts.',
-      '✨ Finish {y} strong, {n}. Let\'s close the year on a high!',
-      '🎁 Every "yes" today is a gift to a family\'s future. Let\'s go!',
-      '🦌 Santa isn\'t the only one delivering this month. Let\'s deliver sales!',
-      '🔔 Big finish energy, {n}! Make today the day you remember.',
-      '📞 Ho-ho-hold that line! Your next sale could be one call away.',
-      '🌟 The best stretch of the year is right now. End it with a bang!',
-      '🎄 Fill those stockings with sales, {n}. You\'ve got this!',
-      '😊 Dial with a smile. Happy clients make happy holidays.',
-      '🏆 Champions finish strong. Let\'s make December your best month!',
-      '🎉 Pula, {n}! Let\'s bring the rain of sales before Christmas.'
-    ],
-    day: [
-      '🎄 Merry Christmas, {n}! Thank you for showing up. Let\'s make it count.',
-      '🎁 Thank you for everything you gave this year, {n}. Merry Christmas!'
-    ],
-    gap: [
-      '🎆 Finish {y} strong and enter {ny} with a bang, {n}!',
-      '🚀 Last stretch of the year. Make it legendary, {n}!',
-      '🥂 New year, new targets. Let\'s warm up today!',
-      '✨ Every call now sets up a flying start to {ny}. Let\'s go!'
-    ],
-    jan: [
-      '🎆 Happy New Year, {n}! Let\'s start {ny} with a bang!',
-      '🚀 Fresh year, fresh leads. Set the pace from the very first call!',
-      '🌟 {ny} is yours, {n}. Make the first week count!',
-      '🥂 New year, new records. Let\'s go, {n}!'
-    ]
-  };
-  function cheer(name) {
-    var list = m === 0 ? CHEERS.jan : (d === 25 || d === 26) ? CHEERS.day : d >= 27 ? CHEERS.gap : CHEERS.xmas;
-    // a shuffled deck: every message is used once before any comes round again, and never the same one twice in a row
-    var key = season + '-cheer-' + list.length + '-' + list[0].length, deck = [];
-    try { deck = JSON.parse(store.get(key) || '[]'); } catch (e) { deck = []; }
-    if (!deck.length) {
-      var last = parseInt(store.get(key + '-last') || '-1', 10);
-      for (var k = 0; k < list.length; k++) deck.push(k);
-      for (k = deck.length - 1; k > 0; k--) { var r = (Math.random() * (k + 1)) | 0, t = deck[k]; deck[k] = deck[r]; deck[r] = t; }
-      if (deck.length > 1 && deck[0] === last) { deck.push(deck.shift()); }
-    }
-    var i = deck.shift();
-    store.set(key, JSON.stringify(deck)); store.set(key + '-last', String(i));
-    var first = String(name || '').trim().split(/\s+/)[0] || 'team';
-    return list[i].replace(/\{n\}/g, first).replace(/\{ny\}/g, nextYear).replace(/\{y\}/g, nextYear - 1);
-  }
-  window.SelemoFestive = { cheer: cheer };
-
   // ---------- styles ----------
   var css =
     '.fx-bar{position:relative;z-index:60;padding:10px 46px 16px 14px;color:#fff;text-align:center;overflow:hidden;' +
