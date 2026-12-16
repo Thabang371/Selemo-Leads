@@ -65,9 +65,10 @@
       '🥂 New year, new records. Let\'s go, {n}!'
     ]
   };
-  function pick(list, tag) {
+  function cheer(name) {
+    var list = m === 0 ? CHEERS.jan : (d === 25 || d === 26) ? CHEERS.day : d >= 27 ? CHEERS.gap : CHEERS.xmas;
     // a shuffled deck: every message is used once before any comes round again, and never the same one twice in a row
-    var key = season + '-' + tag + '-' + list.length + '-' + list[0].length, deck = [];
+    var key = season + '-cheer-' + list.length + '-' + list[0].length, deck = [];
     try { deck = JSON.parse(store.get(key) || '[]'); } catch (e) { deck = []; }
     if (!deck.length) {
       var last = parseInt(store.get(key + '-last') || '-1', 10);
@@ -77,53 +78,10 @@
     }
     var i = deck.shift();
     store.set(key, JSON.stringify(deck)); store.set(key + '-last', String(i));
-    return list[i];
-  }
-  function cheer(name) {
-    var list = m === 0 ? CHEERS.jan : (d === 25 || d === 26) ? CHEERS.day : d >= 27 ? CHEERS.gap : CHEERS.xmas;
-    var msg = pick(list, 'cheer');
     var first = String(name || '').trim().split(/\s+/)[0] || 'team';
-    return msg.replace(/\{n\}/g, first).replace(/\{ny\}/g, nextYear).replace(/\{y\}/g, nextYear - 1);
+    return list[i].replace(/\{n\}/g, first).replace(/\{ny\}/g, nextYear).replace(/\{y\}/g, nextYear - 1);
   }
   window.SelemoFestive = { cheer: cheer };
-
-
-  // ---------- website: a festive note for visitors, different on every visit ----------
-  var VISIT = {
-    xmas: [
-      ['🎄 This festive season, give your family the gift of peace of mind.', 'Talk to us about cover'],
-      ['🎁 The best gifts last for years. Plan for your family\'s future today.', 'Get in touch'],
-      ['✨ End the year on a strong note. Let\'s get your plans in place before Christmas.', 'Talk to us'],
-      ['🌟 Growing your business in ' + nextYear + '? Let\'s build the team and the leads now.', 'See how we help'],
-      ['🔔 Before the holidays: is your family covered if the unexpected happens?', 'Ask us'],
-      ['🎄 Celebrate with the people you love, knowing they\'re protected.', 'Find out how'],
-      ['🤝 Thank you, Botswana, for a wonderful year. Here\'s to an even better ' + nextYear + '!', 'Say hello']
-    ],
-    day: [
-      ['🎄 Merry Christmas from all of us at Selemo Leads Direct!', 'Say hello'],
-      ['🎁 Wishing you a joyful Christmas with the people you love.', 'Say hello']
-    ],
-    ny: [
-      ['🎆 New year, new goals. Start ' + nextYear + ' with your plans in place.', 'Talk to us'],
-      ['🚀 Make ' + nextYear + ' your year of growth. Let\'s talk.', 'Get in touch'],
-      ['🥂 A fresh start for your family\'s future. We\'re here to help.', 'Talk to us'],
-      ['🤝 Thank you for an amazing year. Here\'s to a prosperous ' + nextYear + '!', 'Say hello']
-    ]
-  };
-  function visitorNote() {
-    try { if (sessionStorage.getItem('fx-note')) return; sessionStorage.setItem('fx-note', '1'); } catch (e) {}   // once per visit
-    var list = (m === 11 && (d === 25 || d === 26)) ? VISIT.day : newYear ? VISIT.ny : VISIT.xmas;
-    var it = pick(list, 'visit');
-    var ca = document.querySelector('a[href*="contact"]'), href = ca ? ca.getAttribute('href') : 'contact.html';
-    var n = document.createElement('div'); n.className = 'fx-note'; n.setAttribute('role', 'status');
-    n.innerHTML = '<button type="button" class="fx-nx" aria-label="Close">×</button><div class="fx-nt"></div><a class="fx-na"></a>';
-    n.querySelector('.fx-nt').textContent = it[0];
-    var a = n.querySelector('.fx-na'); a.textContent = it[1] + ' →'; a.href = href || 'contact.html';
-    n.querySelector('.fx-nx').onclick = function () { n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); };
-    document.body.appendChild(n);
-    setTimeout(function () { n.classList.add('in'); }, 2200);
-    setTimeout(function () { if (!n.matches(':hover')) { n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); } }, 16000);
-  }
 
   // ---------- styles ----------
   var css =
@@ -143,16 +101,6 @@
     '.fx-x{position:absolute;right:10px;top:50%;transform:translateY(-55%);background:transparent;border:0;color:#bdbdbd;font-size:20px;' +
       'cursor:pointer;line-height:1;padding:4px 8px;border-radius:6px}' +
     '.fx-x:hover{color:#fff;background:rgba(255,255,255,.08)}' +
-    '.fx-note{position:fixed;left:18px;bottom:18px;z-index:2147483001;max-width:340px;padding:16px 18px 14px;border-radius:14px;color:#fff;' +
-      'font:500 14.5px/1.45 "Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#1d1d1d,#0b0b0b);border:1px solid rgba(232,199,102,.55);' +
-      'box-shadow:0 12px 34px rgba(0,0,0,.35),0 0 24px rgba(201,162,39,.18);opacity:0;transform:translateY(24px);transition:opacity .4s,transform .4s;pointer-events:none}' +
-    '.fx-note.in{opacity:1;transform:none;pointer-events:auto}' +
-    '.fx-nt{padding-right:18px}' +
-    '.fx-na{display:inline-block;margin-top:10px;color:#f3dc8f;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(243,220,143,.5)}' +
-    '.fx-na:hover{color:#fff;border-color:#fff}' +
-    '.fx-nx{position:absolute;right:8px;top:6px;background:transparent;border:0;color:#aaa;font-size:18px;cursor:pointer;padding:2px 6px}' +
-    '.fx-nx:hover{color:#fff}' +
-    '@media (max-width:640px){.fx-note{left:10px;right:10px;bottom:10px;max-width:none;font-size:13.5px}}' +
     '.fx-sky{position:fixed;inset:0;pointer-events:none;z-index:2147483000}' +
     '@keyframes fxShine{to{background-position:-250% 0}}' +
     '@keyframes fxTw{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.7)}}' +
@@ -183,30 +131,9 @@
     b.appendChild(lights);
 
     var x = document.createElement('button'); x.className = 'fx-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close the greeting'); x.textContent = '×';
+    x.onclick = function () { b.remove(); store.set(season + '-bar', 'closed'); };
     b.appendChild(x);
     document.body.insertBefore(b, document.body.firstChild);
-
-    // If the page pins a header to the top of the screen, pin the greeting above it and move the header down,
-    // so neither covers the other.
-    var pinned = [].filter.call(document.body.querySelectorAll('header,nav,div,section'), function (el) {
-      if (el === b || b.contains(el)) return false;
-      var cs = getComputedStyle(el);
-      return cs.position === 'fixed' && parseFloat(cs.top) === 0 && el.offsetWidth >= innerWidth * 0.8;
-    });
-    var bodyPad = document.body.style.paddingTop;
-    function fit() {
-      if (!pinned.length || !b.isConnected) return;
-      var h = b.offsetHeight;
-      b.style.position = 'fixed'; b.style.top = '0'; b.style.left = '0'; b.style.right = '0'; b.style.zIndex = '2147482000';
-      pinned.forEach(function (el) { el.style.top = h + 'px'; });
-      document.body.style.paddingTop = h + 'px';
-    }
-    if (pinned.length) { fit(); addEventListener('resize', fit); }
-    x.onclick = function () {
-      b.remove(); store.set(season + '-bar', 'closed');
-      pinned.forEach(function (el) { el.style.top = ''; });
-      if (pinned.length) document.body.style.paddingTop = bodyPad;
-    };
   }
 
   // ---------- falling stars, sparkles and snowflakes ----------
@@ -274,7 +201,6 @@
       if (store.get(season + '-sky') !== today || preview) { store.set(season + '-sky', today); sky(8, 70); }
     } else {
       sky(0, innerWidth < 640 ? 22 : 40);
-      visitorNote();
     }
   }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
